@@ -24,3 +24,7 @@
 
 $string['pluginname'] = 'Optimize Media';
 $string['privacy:metadata'] = 'The optimize media plugin does not store any personal data.';
+$string['setting_image_maxlongside_px'] = 'Maximum dimension (px)';
+$string['setting_image_maxlongside_px_desc'] = 'Maximum number of pixels the long size of an image can have in pixels';
+$string['setting_image_quality'] = 'Image quality (%)';
+$string['setting_image_quality_desc'] = 'Image quality after compression in percent (0 - 100%)';

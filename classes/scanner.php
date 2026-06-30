@@ -22,7 +22,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace antivirus_clamav;
+namespace antivirus_optimizemedia;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -42,9 +42,19 @@ class scanner extends \core\antivirus\scanner {
      * @throws \coding_exception
      */
     public function is_configured() {
+        // Image maximum pixel long side.
         if (
             !is_number($this->get_config('image_maxlongside_px')) ||
             $this->get_config('image_maxlongside_px') < 1
+        ) {
+            return false;
+        }
+
+        // Image quality.
+        if (
+            !is_number($this->get_config('image_quality')) ||
+            $this->get_config('image_quality') < 0 ||
+            $this->get_config('image_quality') > 100
         ) {
             return false;
         }
@@ -63,8 +73,6 @@ class scanner extends \core\antivirus\scanner {
      * @throws \coding_exception
      */
     public function scan_file($file, $filename) {
-        die($file);
-        debugging($file);
         if (!is_readable($file)) {
             // This should not happen.
             debugging('File is not readable.');
@@ -74,7 +82,6 @@ class scanner extends \core\antivirus\scanner {
         // Detect mime type.
         $finfo = new \finfo(FILEINFO_MIME_TYPE);
         $mimetype = strtolower(trim($finfo->file($file))) ?: null;
-        debugging($mimetype);
 
         // Handle images.
         $supportedimagemimes = [
@@ -88,7 +95,6 @@ class scanner extends \core\antivirus\scanner {
 
         if (in_array($mimetype, $supportedimagemimes)) {
             $maxlongside = (int) $this->get_config('image_maxlongside_px');
-            debugging($maxlongside);
             $this->image_optimize($file, $maxlongside);
         }
 
@@ -101,8 +107,9 @@ class scanner extends \core\antivirus\scanner {
      * Non-image files and images that already fit within the limit are left untouched.
      * Supported formats: JPEG, PNG, GIF, WebP (requires the GD extension).
      *
-     * @param string $filepath  Absolute path to the temp file to inspect / rewrite.
-     * @param int    $maxlongside  Maximum allowed width or height in pixels.
+     * @param string $filepath Absolute path to the temp file to inspect / rewrite.
+     * @param int $maxlongside Maximum allowed width or height in pixels.
+     * @throws \coding_exception
      */
     protected function image_optimize(string $filepath, int $maxlongside): void {
         // Check image and get dimensions.
@@ -173,16 +180,17 @@ class scanner extends \core\antivirus\scanner {
      * Write a GD image resource back to disk at $filepath, re-encoding it to match $imagetype.
      *
      * @param \GdImage $image
-     * @param string   $filepath
-     * @param int      $imagetype  One of the PHP IMAGETYPE_* constants.
+     * @param string $filepath
+     * @param int $imagetype One of the PHP IMAGETYPE_* constants.
      * @return bool true on success.
+     * @throws \coding_exception
      */
     protected function image_write_gd_to_file($image, string $filepath, int $imagetype): bool {
         return match ($imagetype) {
-            IMAGETYPE_JPEG => function_exists('imagejpeg') && @imagejpeg($image, $filepath, 85),
+            IMAGETYPE_JPEG => function_exists('imagejpeg') && @imagejpeg($image, $filepath, (int) $this->get_config('image_quality')),
             IMAGETYPE_PNG => function_exists('imagepng') && @imagepng($image, $filepath, 9),
             IMAGETYPE_GIF => function_exists('imagegif') && @imagegif($image, $filepath),
-            IMAGETYPE_WEBP => function_exists('imagewebp') && @imagewebp($image, $filepath, 85),
+            IMAGETYPE_WEBP => function_exists('imagewebp') && @imagewebp($image, $filepath, (int) $this->get_config('image_quality')),
             default => false,
         };
     }

@@ -27,8 +27,15 @@ defined('MOODLE_INTERNAL') || die();
 if ($ADMIN->fulltree) {
     $settings->add(new admin_setting_configtext(
         'antivirus_optimizemedia/image_maxlongside_px',
-        get_string('setting_image_maxlongside_px', 'antivirus_clamav'),
-        get_string('setting_image_maxlongside_px_desc', 'antivirus_clamav'),
-        '1024', PARAM_INT
+        get_string('setting_image_maxlongside_px', 'antivirus_optimizemedia'),
+        get_string('setting_image_maxlongside_px_desc', 'antivirus_optimizemedia'),
+        '1320', PARAM_INT
+    ));
+
+    $settings->add(new admin_setting_configtext(
+        'antivirus_optimizemedia/image_quality',
+        get_string('setting_image_quality', 'antivirus_optimizemedia'),
+        get_string('setting_image_quality_desc', 'antivirus_optimizemedia'),
+        '85', PARAM_INT
     ));
 }
