@@ -24,10 +24,6 @@
 
 namespace antivirus_optimizemedia;
 
-// phpcs:ignore
-defined('MOODLE_INTERNAL') || die();
-
-
 /**
  * Media optimization integration that hooks into the antivirus chain during upload.
  *
@@ -35,17 +31,24 @@ defined('MOODLE_INTERNAL') || die();
  * @copyright  2026 Niels Gandraß <niels@gandrass.de>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class scanner extends \core\antivirus\scanner {
+final class scanner extends \core\antivirus\scanner {
     /**
      * Are the necessary antivirus settings configured?
      *
      * @return bool True if all necessary config settings been entered
      * @throws \coding_exception
      */
-    public function is_configured() {
+    public function is_configured(): bool {
+        if (
+            !isset($this->config->image_maxlongside_px) ||
+            !isset($this->config->image_quality)
+        ) {
+            // No settings saved yet, we are likely in the middle of upgrade.
+            return false;
+        }
+
         // Image maximum pixel long side.
         if (
-            !is_number($this->get_config('image_maxlongside_px')) ||
             $this->get_config('image_maxlongside_px') < 1
         ) {
             return false;
@@ -53,8 +56,7 @@ class scanner extends \core\antivirus\scanner {
 
         // Image quality.
         if (
-            !is_number($this->get_config('image_quality')) ||
-            $this->get_config('image_quality') < 0 ||
+            $this->get_config('image_quality') < 1 ||
             $this->get_config('image_quality') > 100
         ) {
             return false;
@@ -73,16 +75,33 @@ class scanner extends \core\antivirus\scanner {
      * @return int Scanning result constant.
      * @throws \coding_exception
      */
-    public function scan_file($file, $filename) {
-        if (!is_readable($file)) {
-            // This should not happen.
-            debugging('File is not readable.');
-            return self::SCAN_RESULT_ERROR;
+    public function scan_file($file, $filename): int {
+        global $SCRIPT;
+
+        if (!is_readable($file) || !$this->is_configured()) {
+            // Completely ignore invalid files here or any other problems.
+            return self::SCAN_RESULT_OK;
+        }
+
+        if (preg_match('/^[a-fA-F0-9]{40}$/', basename($file))) {
+            // Ignore anything that looks like sha1 hash
+            // to prevent modification of filedir files!
+            return self::SCAN_RESULT_OK;
+        }
+
+        if (!PHPUNIT_TEST) {
+            // Modify only files coming through repositories.
+            if (!str_starts_with($SCRIPT, '/repository/')) {
+                return self::SCAN_RESULT_OK;
+            }
         }
 
         // Detect mime type.
         $finfo = new \finfo(FILEINFO_MIME_TYPE);
-        $mimetype = strtolower(trim($finfo->file($file))) ?: null;
+        $mimetype = strtolower(trim($finfo->file($file)));
+        if (!$mimetype) {
+            return self::SCAN_RESULT_OK;
+        }
 
         // Handle images.
         $supportedimagemimes = [
@@ -165,15 +184,15 @@ class scanner extends \core\antivirus\scanner {
      *
      * @param string $filepath
      * @param int    $imagetype  One of the PHP IMAGETYPE_* constants.
-     * @return \GdImage|false
+     * @return \GdImage|null
      */
-    protected function image_create_gd_from_file(string $filepath, int $imagetype): \GdImage|bool {
+    protected function image_create_gd_from_file(string $filepath, int $imagetype): ?\GdImage {
         return match ($imagetype) {
-            IMAGETYPE_JPEG => function_exists('imagecreatefromjpeg') ? @imagecreatefromjpeg($filepath) : false,
-            IMAGETYPE_PNG => function_exists('imagecreatefrompng') ? @imagecreatefrompng($filepath) : false,
-            IMAGETYPE_GIF => function_exists('imagecreatefromgif') ? @imagecreatefromgif($filepath) : false,
-            IMAGETYPE_WEBP => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($filepath) : false,
-            default => false,
+            IMAGETYPE_JPEG => function_exists('imagecreatefromjpeg') ? @imagecreatefromjpeg($filepath) : null,
+            IMAGETYPE_PNG => function_exists('imagecreatefrompng') ? @imagecreatefrompng($filepath) : null,
+            IMAGETYPE_GIF => function_exists('imagecreatefromgif') ? @imagecreatefromgif($filepath) : null,
+            IMAGETYPE_WEBP => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($filepath) : null,
+            default => null,
         };
     }
 

@@ -25,7 +25,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->version = 2026063001;                   // The current plugin version (Date: YYYYMMDDXX).
-$plugin->requires = 2026041000;                  // Requires this Moodle version.
+$plugin->requires = 2024100700;                  // Requires this Moodle version.
 $plugin->component = 'antivirus_optimizemedia';  // Full name of the plugin (used for diagnostics).
 $plugin->supported = [405, 502]; // X meta-supported-moodle{4.5 - 5.2} meta-supported-php{8.1 - 8.4}.
 $plugin->maturity = MATURITY_BETA;
