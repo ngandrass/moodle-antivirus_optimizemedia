@@ -21,8 +21,7 @@ Feature: Images uploaded by users are optimized automatically by antivirus_optim
     And I log in as "teacher1"
     And I am on "Course 1" course homepage with editing mode on
 
-    When I click on "Add an activity or resource" "button"
-    And I click on "File" "link" in the "Add an activity or resource" "dialogue"
+    When I click to open File new activity chooser
     And I set the following fields to these values:
       | Name | Test file |
     And I upload "lib/antivirus/optimizemedia/tests/fixtures/1000x4000.jpg" file to "Select files" filemanager

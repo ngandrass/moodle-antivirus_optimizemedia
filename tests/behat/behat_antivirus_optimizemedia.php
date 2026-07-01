@@ -37,7 +37,7 @@ class behat_antivirus_optimizemedia extends behat_base {
      * @param int $width
      * @param int $height
      */
-    public function i_click_dropdown_action(string $selector, int $width, int $height) {
+    public function i_inspect_image_size(string $selector, int $width, int $height) {
         $css = json_encode($selector); // Safely quote for JS.
 
         // NaturalWidth is 0 until the file is decoded, so spin until it's
@@ -64,6 +64,28 @@ class behat_antivirus_optimizemedia extends behat_base {
             throw new ExpectationException(
                 "Image '$selector' real size is $size, expected $expected",
                 $this->getSession()
+            );
+        }
+    }
+
+    /**
+     * Click add File activity
+     *
+     * @Given I click to open File new activity chooser
+     */
+    public function click_to_open_activty_chooser(): void {
+        $this->execute('behat_general::i_click_on', ['.btn.add-content', 'css_element']);
+        if (get_config('version' >= 2026042000)) {
+            $this->execute('behat_general::i_click_on', ['.section-modchooser', 'css_element']);
+        }
+        $this->execute(
+            'behat_general::i_click_on_in_the',
+            ["File", "link", "Add an activity or resource", "dialogue"]
+        );
+        if (get_config('version' >= 2026042000)) {
+            $this->execute(
+                'behat_general::i_click_on_in_the',
+                [".addoption", "css_element", "Add an activity or resource", "dialogue"]
             );
         }
     }
