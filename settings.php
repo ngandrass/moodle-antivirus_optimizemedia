@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Media optimiter admin settings.
+ * Media optimizer admin settings.
  *
  * @package    antivirus_optimizemedia
  * @copyright  2026 Niels Gandraß <niels@gandrass.de>

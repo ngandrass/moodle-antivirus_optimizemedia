@@ -24,9 +24,6 @@
 
 namespace antivirus_optimizemedia\privacy;
 
-// phpcs:ignore
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Privacy Subsystem for antivirus_optimizemedia implementing null_provider.
  *
