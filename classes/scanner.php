@@ -91,7 +91,10 @@ final class scanner extends \core\antivirus\scanner {
 
         if (!PHPUNIT_TEST) {
             // Modify only files coming through repositories.
-            if (!str_starts_with($SCRIPT, '/repository/')) {
+            if (
+                !str_starts_with($SCRIPT, '/repository/') &&
+                $SCRIPT !== '/course/dndupload.php'
+            ) {
                 return self::SCAN_RESULT_OK;
             }
         }
