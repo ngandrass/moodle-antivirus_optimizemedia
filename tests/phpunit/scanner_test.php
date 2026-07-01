@@ -179,7 +179,7 @@ final class scanner_test extends \advanced_testcase {
         $hash = sha1_file($otherfile);
         $this->assertSame($hash, sha1_file(__DIR__ . '/../fixtures/1000x4000.gif'));
         $filename = basename($otherfile);
-        $this->assertSame(0, $scanner->scan_file($otherfile, $filename));
+        $this->assertSame(0, $scanner->scan_file($otherfile, 'image.gif'));
         $this->assertSame($hash, sha1_file($otherfile));
     }
 

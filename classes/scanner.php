@@ -76,6 +76,8 @@ final class scanner extends \core\antivirus\scanner {
      * @throws \coding_exception
      */
     public function scan_file($file, $filename): int {
+        global $SCRIPT;
+
         if (!is_readable($file) || !$this->is_configured()) {
             // Completely ignore invalid files here or any other problems.
             return self::SCAN_RESULT_OK;
@@ -85,6 +87,13 @@ final class scanner extends \core\antivirus\scanner {
             // Ignore anything that looks like sha1 hash
             // to prevent modification of filedir files!
             return self::SCAN_RESULT_OK;
+        }
+
+        if (!PHPUNIT_TEST) {
+            // Alter only files
+            if (!str_starts_with($SCRIPT, '/repository/')) {
+                return self::SCAN_RESULT_OK;
+            }
         }
 
         // Detect mime type.
