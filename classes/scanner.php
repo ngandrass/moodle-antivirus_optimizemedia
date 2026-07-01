@@ -24,6 +24,7 @@
 
 namespace antivirus_optimizemedia;
 
+// phpcs:ignore
 defined('MOODLE_INTERNAL') || die();
 
 
@@ -187,10 +188,18 @@ class scanner extends \core\antivirus\scanner {
      */
     protected function image_write_gd_to_file($image, string $filepath, int $imagetype): bool {
         return match ($imagetype) {
-            IMAGETYPE_JPEG => function_exists('imagejpeg') && @imagejpeg($image, $filepath, (int) $this->get_config('image_quality')),
+            IMAGETYPE_JPEG => function_exists('imagejpeg') && @imagejpeg(
+                $image,
+                $filepath,
+                (int) $this->get_config('image_quality')
+            ),
+            IMAGETYPE_WEBP => function_exists('imagewebp') && @imagewebp(
+                $image,
+                $filepath,
+                (int)$this->get_config('image_quality')
+            ),
             IMAGETYPE_PNG => function_exists('imagepng') && @imagepng($image, $filepath, 9),
             IMAGETYPE_GIF => function_exists('imagegif') && @imagegif($image, $filepath),
-            IMAGETYPE_WEBP => function_exists('imagewebp') && @imagewebp($image, $filepath, (int) $this->get_config('image_quality')),
             default => false,
         };
     }
